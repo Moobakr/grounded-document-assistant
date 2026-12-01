@@ -385,7 +385,9 @@ results above are unchanged and remain development results.
 
 The held-out set is about 50 questions written after development, in four categories:
 answerable, multi-page, near-miss (the topic is in the slides but the specific fact is not),
-and unanswerable. Only the questions are held out. The corpus is the same five lectures,
+and unanswerable. The questions were drafted by an AI coding assistant from the PDF text,
+without running the system on them, and reviewed and edited by the author; the same assistant
+helped build the system, so they are not independent of the developer. Only the questions are held out. The corpus is the same five lectures,
 and the evidence prompts were shaped by failures on them, so this does not measure
 performance on unseen documents.
 

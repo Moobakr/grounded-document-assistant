@@ -147,19 +147,24 @@ def answer_row(case: dict, text: str, matches: list, system: str, trace: dict | 
             "outcome": (trace or {}).get("outcome"), "checks": checks}
 
 
+def retrieved_enough(case: dict, retrieval: dict) -> bool:
+    """Single-page cases list alternative pages (any suffices); multi-page cases need every page."""
+    return retrieval["hit_all"] if case["category"] == "multi_page" else retrieval["hit_any"]
+
+
 def error_label(case: dict, system: str, retrieval: dict, answer: dict | None, error: str | None):
     """Return None for a passing case, otherwise the first applicable label in ERROR_LABELS order."""
     if error is not None:
         return "operational_error"
     if system == "retrieval":
-        if case["answerable"] and not retrieval["hit_all"]:
+        if case["answerable"] and not retrieved_enough(case, retrieval):
             return "retrieval_miss"
         return None
     if answer["pass"]:
         return None
     if not case["answerable"]:
         return "should_have_abstained"
-    if not retrieval["hit_all"]:
+    if not retrieved_enough(case, retrieval):
         return "retrieval_miss"
     if answer["outcome"] == "quote_check_failed":
         return "quote_check_failed"

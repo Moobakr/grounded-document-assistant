@@ -129,6 +129,17 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(error_label(ANSWERABLE, "retrieval", miss, None, None), "retrieval_miss")
         self.assertIsNone(error_label(MISSING, "retrieval", {}, None, None))
 
+    def test_alternative_pages_need_one_hit_but_multi_page_needs_all(self):
+        alternatives = {**ANSWERABLE, "relevant_pages": [{"source": SOURCE, "page": 2},
+                                                         {"source": SOURCE, "page": 3}]}
+        partial = retrieval_row(alternatives, self.matches)
+        self.assertFalse(partial["hit_all"])
+        self.assertIsNone(error_label(alternatives, "retrieval", partial, None, None))
+        wrong = answer_row(alternatives, '"Unrelated" [2]', self.matches, "evidence", {"outcome": "answered"})
+        self.assertEqual(error_label(alternatives, "evidence", partial, wrong, None), "right_page_wrong_judgement")
+        multi = retrieval_row(MULTI, self.matches)
+        self.assertEqual(error_label(MULTI, "retrieval", multi, None, None), "retrieval_miss")
+
     def test_errors_stay_in_denominators(self):
         cases = [ANSWERABLE, MISSING]
         rows = [{"id": "h01", "category": "answerable", "retrieval": {}, "error": "server down",

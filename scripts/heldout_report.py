@@ -111,7 +111,8 @@ def render(summary: dict) -> str:
 
     lines += ["", "## Error Table", "",
               "Each failed case gets exactly one label, the first that applies in this order:",
-              "operational error, retrieval miss (for multi-page: any labelled page missing), quote check failed,",
+              "operational error, retrieval miss (single-page: no labelled page in top 3; multi-page: any",
+              "labelled page missing), quote check failed,",
               "right page but wrongly abstained, right page but wrong judgement, should have abstained.", "",
               "| Error | " + " | ".join(SYSTEM_LABELS[s] for s in systems) + " |",
               "| --- |" + " --- |" * len(systems)]

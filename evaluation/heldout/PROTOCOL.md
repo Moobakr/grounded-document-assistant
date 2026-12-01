@@ -7,6 +7,10 @@ Changing it after a run must be recorded in the git history, together with the r
 
 - **Held out:** the questions in `questions.jsonl`. They are written after development
   and are not used for prompt, model, retrieval or threshold changes.
+- **Who wrote them:** the questions, page labels and patterns were drafted by an AI coding
+  assistant (Claude) from the PDF text, without running retrieval or the model on them, and
+  then reviewed and edited by the author. The same assistant helped build the system and saw
+  its development-set failures, so the questions are not independent of the developer.
 - **Not held out:** the corpus. It is the same five lecture PDFs used during development
   (`corpus.json`, 248 chunks), and the evidence-mode prompts were shaped by failures on
   these lectures. Results are therefore not a measure of performance on unseen documents.
@@ -56,11 +60,12 @@ denominator; operational errors count as failures.
 Each failed case gets exactly one label, the first that applies:
 
 1. **Operational error:** retrieval or generation raised an error.
-2. **Retrieval miss:** an answerable case with a labelled page missing from the top 3
-   (for multi-page cases, any labelled page).
+2. **Retrieval miss:** for a single-page answerable case, none of its labelled pages is in the
+   top 3 (several labelled pages are alternatives, e.g. duplicated slides); for a multi-page
+   case, any of its labelled pages is missing from the top 3.
 3. **Quote check failed:** the answer abstained because an excerpt was not in its passage.
-4. **Right page, wrongly abstained:** all labelled pages retrieved, but the system abstained.
-5. **Right page, wrong judgement:** all labelled pages retrieved, the system answered,
+4. **Right page, wrongly abstained:** the needed pages were retrieved, but the system abstained.
+5. **Right page, wrong judgement:** the needed pages were retrieved, the system answered,
    and the answer failed the pattern checks.
 6. **Should have abstained:** a near-miss or unanswerable case that received an answer.
 
