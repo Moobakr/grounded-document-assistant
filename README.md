@@ -380,8 +380,33 @@ test set when reporting final quality scores.
 
 ## Held-out Evaluation
 
-Status: **protocol frozen; not yet run.** No held-out numbers exist yet. The development
-results above are unchanged and remain development results.
+Status: **run once on 2026-12-01** (commit `05f7211`, clean tree, 0 operational errors).
+Full generated tables: [evaluation/heldout/results.md](evaluation/heldout/results.md). The
+development results above are unchanged and remain development results.
+
+Cells are `passed/total (rate) [95% Wilson interval, %]`; all four systems saw the same passages.
+
+| Measure | Free-form draft | Evidence, no review | Evidence + review (default) |
+| --- | --- | --- | --- |
+| Answer check passed: single-page answerable | 13/20 (65%) [43, 82] | 17/20 (85%) [64, 95] | 16/20 (80%) [58, 92] |
+| Answer check passed: multi-page | 2/10 (20%) [6, 51] | 4/10 (40%) [17, 69] | 4/10 (40%) [17, 69] |
+| Correct abstention: unanswerable | 1/10 (10%) [2, 40] | 4/10 (40%) [17, 69] | 10/10 (100%) [72, 100] |
+| Correct abstention: near-miss | 1/10 (10%) [2, 40] | 1/10 (10%) [2, 40] | 8/10 (80%) [49, 94] |
+| False abstention: all answerable | 0/30 (0%) [0, 11] | 0/30 (0%) [0, 11] | 2/30 (7%) [2, 21] |
+| All cases passed | 17/50 (34%) [22, 48] | 26/50 (52%) [39, 65] | 38/50 (76%) [63, 86] |
+
+Retrieval put a labelled page in the top 3 for 29/30 (97%) [83, 99] answerable cases, but all
+pages for only 7/10 (70%) [40, 89] multi-page cases. The quote check never fired (0/50), as
+expected by construction. Most of the gain comes from the relevance review, which turned 15/50
+answers into abstentions: abstention on near-miss questions rises from 1/10 to 8/10, at the cost
+of 2/30 false abstentions. Paired exact McNemar tests on all-case pass: default vs. draft
+25 vs. 4 discordant cases (p < 0.001); default vs. no review 13 vs. 1 (p = 0.002).
+
+Caveats found on inspection after the run (patterns were not changed): two draft answers are
+correct but fail strict patterns (`a04` lacks the word "equal"; `m08` writes "true positives +
+false positives" instead of TP + FP). Counting both as passes gives draft 19/50, which does not
+change the comparison. Multi-page performance is weak for every system, and the corpus is the
+development corpus. This is one run with a 1.5B model on CPU, not a general quality claim.
 
 The held-out set is about 50 questions written after development, in four categories:
 answerable, multi-page, near-miss (the topic is in the slides but the specific fact is not),
