@@ -377,3 +377,45 @@ This is a smoke check, not an OS firewall audit or a quality benchmark.
 The generation check includes a course-contents question and a controlled
 unanswerable-question check. Development examples must not be used as a held-out
 test set when reporting final quality scores.
+
+## Held-out Evaluation
+
+Status: **protocol frozen; not yet run.** No held-out numbers exist yet. The development
+results above are unchanged and remain development results.
+
+The held-out set is about 50 questions written after development, in four categories:
+answerable, multi-page, near-miss (the topic is in the slides but the specific fact is not),
+and unanswerable. Only the questions are held out. The corpus is the same five lectures,
+and the evidence prompts were shaped by failures on them, so this does not measure
+performance on unseen documents.
+
+The same retrieved passages are given to four systems, so their differences are paired:
+retrieval only, free-form draft, evidence selection without the relevance review, and the
+default evidence mode with review. In evidence mode the model returns excerpt IDs and the code
+copies the text, so the quote check cannot fail on this path. Its count is measured and
+reported, not assumed, and a "no quote check" ablation would produce identical output.
+
+Held-out runs disable llama.cpp prompt caching. With caching on, temperature-0 answers
+depended on which requests came before: re-running the development cases with the systems
+interleaved changed one draft answer, `missing_future_event`, from an abstention to an
+invented exam date. With caching off, forward and reversed orders gave identical answers for
+all 33 development generations. Under this setting the draft baseline abstains on 1/3
+development missing-information cases rather than the 2/3 reported above. The development
+table is left as measured; the difference comes from the server setting.
+
+Results will be reported as counts with 95% Wilson intervals, an error table (retrieval miss,
+quote check failed, right page but wrongly abstained, right page but wrong judgement, should
+have abstained), and exact McNemar tests against the default. An official run requires a
+clean, committed tree, records the commit hash and time, and refuses to repeat unless a
+reason is recorded.
+
+```powershell
+python -m scripts.evaluate_heldout check         # validate questions only
+python -m scripts.evaluate_heldout build-index   # frozen 5-PDF index, 248 chunks
+python -m scripts.evaluate_heldout run           # local model server must be running
+python -m scripts.heldout_report evaluation/heldout/runs/<run_id>.json
+```
+
+See [the protocol](evaluation/heldout/PROTOCOL.md) and
+[the question-writing guide](evaluation/heldout/README.md). Generated tables will appear in
+`evaluation/heldout/results.md`.

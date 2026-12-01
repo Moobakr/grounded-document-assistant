@@ -1,0 +1,34 @@
+{
+  "description": "Frozen corpus for the held-out evaluation: the same five lecture PDFs used for development. The questions are held out; the corpus is not. PDFs are private and not in the repository; SHA-256 identifies the exact files.",
+  "chunking": {
+    "chunk_size_tokens": 180,
+    "overlap_tokens": 30
+  },
+  "documents": [
+    {
+      "source": "Lecture 1_Advanced Methods_DataAnalysis.pdf",
+      "sha256": "6bed918a18b5183c2e041d4ab86e32f499f93a6b1cb0efc3b0f845e39120e99c",
+      "chunks": 40
+    },
+    {
+      "source": "Lecture 2_Advanced Methods_DataAnalysis.pdf",
+      "sha256": "c78b6e9241bb257e1fd4f85028e81a04d6b47f5b98097d0e33d8a9027a50e3b5",
+      "chunks": 87
+    },
+    {
+      "source": "Lecture 3_Preprocessing_AdvancedMethod.pdf",
+      "sha256": "820c08a3e6d770b2701e366f82447dfe536771e4d70593fb2cb9ac28c8bfda95",
+      "chunks": 42
+    },
+    {
+      "source": "Lecture 4_Advanced Methods_DataAnalysis.pdf",
+      "sha256": "e6fda5f178ed4bd0e2a97c52f77258396e480451b2e487d0079090d2c9478095",
+      "chunks": 43
+    },
+    {
+      "source": "Lecture 8_Advanced Methods_DataAnalysis.pdf",
+      "sha256": "026e321f2a9282d5d6a250ed71fff324cd4e108881ca6230db95358df0692cc0",
+      "chunks": 36
+    }
+  ]
+}

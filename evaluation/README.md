@@ -18,7 +18,7 @@ The experimental draft mode is a free-form baseline, not the recommended default
 
 1. Prepare the models and ingest the five original lecture PDFs as described in the main README.
 2. Start `python -m src.cli --threads 2 serve` in another terminal.
-3. Run `python -m scripts.evaluate --generate --output data/evaluation-evidence-selection.json`.
+3. Run `python -m scripts.evaluate --generate --output data/evaluation-evidence.json` (the published run was saved as `data/evaluation-final.json`).
 4. Run `python -m scripts.evaluate --generate --answer-mode draft --output data/evaluation-draft.json`.
 5. Stop the model server when finished. Keep both complete reports, including failures.
 

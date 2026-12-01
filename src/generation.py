@@ -64,7 +64,7 @@ class LocalGenerator:
     def __init__(self, url: str = "http://127.0.0.1:8080", model: str = "local",
                  max_tokens: int = 384, context_tokens: int = 4096,
                  client: httpx.Client | None = None, api_key: str | None = None,
-                 answer_mode: str = "evidence"):
+                 answer_mode: str = "evidence", review: bool = True, cache_prompt: bool | None = None):
         parsed = urlsplit(url)
         try:
             loopback = ipaddress.ip_address(parsed.hostname or "").is_loopback
@@ -79,6 +79,13 @@ class LocalGenerator:
         if answer_mode not in ("evidence", "draft"):
             raise ValueError("Answer mode must be evidence or draft.")
         self.answer_mode = answer_mode
+        # review=False exists only as an evaluation ablation; applications keep the default.
+        self.review = review
+        # None keeps the server default. False makes llama.cpp process every prompt from scratch:
+        # with KV-cache reuse, temperature-0 outputs can depend on earlier requests.
+        self.cache_prompt = cache_prompt
+        # Records which stage produced the last answer, so evaluations can attribute abstentions.
+        self.last_trace: dict = {}
         self.url = url.rstrip("/")
         self.model = model
         self.max_tokens = max_tokens
@@ -94,12 +101,17 @@ class LocalGenerator:
     def generate(self, question: str, sources: list[tuple[str, str]]) -> str:
         if not question.strip():
             raise ValueError("Question must not be empty.")
+        self.last_trace = {"mode": self.answer_mode, "review_enabled": self.review}
         if not sources:
+            self.last_trace["outcome"] = "no_sources"
             return ABSTENTION
         if self.answer_mode == "draft":
-            return self._generate_draft(question, sources)
+            answer = self._generate_draft(question, sources)
+            self.last_trace["outcome"] = "model_abstained" if answer == ABSTENTION else "answered"
+            return answer
         units = evidence_units(sources)
         if not units:
+            self.last_trace["outcome"] = "no_sources"
             return ABSTENTION
         system = (
             "Select the numbered excerpts that directly answer the user's exact question. "
@@ -124,8 +136,13 @@ class LocalGenerator:
         selected = result["excerpt_ids"]
         if len(selected) > 16 or any(type(value) is not int or not 1 <= value <= len(units) for value in selected):
             raise ValueError("Local model returned invalid excerpt IDs.")
+        self.last_trace["selected_ids"] = list(selected)
         answer = render_excerpts({"excerpts": [units[value - 1] for value in selected]}, sources)
         if answer == ABSTENTION:
+            self.last_trace["outcome"] = "empty_selection" if not selected else "quote_check_failed"
+            return answer
+        if not self.review:
+            self.last_trace["outcome"] = "answered"
             return answer
         review = self._complete(question, (
             "Check whether proposed document excerpts directly answer the user's exact question. "
@@ -143,6 +160,7 @@ class LocalGenerator:
         if (not isinstance(review, dict) or set(review) != {"directly_answers_question"}
                 or type(review["directly_answers_question"]) is not bool):
             raise ValueError("Local model returned an invalid relevance review.")
+        self.last_trace["outcome"] = "answered" if review["directly_answers_question"] else "review_rejected"
         return answer if review["directly_answers_question"] else ABSTENTION
 
     def _generate_draft(self, question: str, sources: list[tuple[str, str]]) -> str:
@@ -194,13 +212,16 @@ class LocalGenerator:
                 raise ValueError("Local server returned an invalid token count.")
             if len(tokens) + self.max_tokens + 256 > self.context_tokens:
                 raise ValueError("Prompt exceeds the local context budget. Reduce --top-k or shorten the question.")
-            response = self.client.post(self.url + "/v1/chat/completions", json={
+            payload = {
                 "model": self.model,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": question}],
                 "temperature": 0, "seed": 42, "max_tokens": self.max_tokens, "stream": False,
                 "response_format": {"type": "json_object", "schema": schema},
-            }, headers=self.headers)
+            }
+            if self.cache_prompt is not None:
+                payload["cache_prompt"] = self.cache_prompt
+            response = self.client.post(self.url + "/v1/chat/completions", json=payload, headers=self.headers)
             response.raise_for_status()
             body = response.json()
             choice = body["choices"][0]

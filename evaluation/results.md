@@ -52,7 +52,8 @@ and unreviewed selection reports were retained, rather than deleting failed runs
 The evaluated draft function was unchanged by the subsequent evidence-mode review.
 
 The final run used `--strict` and exited with code 1 for the three failed answer
-checks, not an operational error. The complete offline unit suite passed 56 tests.
+checks, not an operational error. At that time the complete offline unit suite passed 56 tests;
+the suite has since grown, so run it for the current count.
 Full reports contain private corpus text and remain in ignored `data/`.
 
 See `evaluation/README.md` for reproduction and the held-out human-review protocol.
